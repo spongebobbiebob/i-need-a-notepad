@@ -1,0 +1,29 @@
+# Publishes the site from this folder and serves the share-link function.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# /s/<id> shows a shared note using share.html.
+[[redirects]]
+  from = "/s/*"
+  to = "/share.html"
+  status = 200
+
+# Shared notes come from other people's browsers, so the viewer page blocks inline scripts.
+[[headers]]
+  for = "/share.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/s/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
