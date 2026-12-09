@@ -8,72 +8,69 @@ START
 2. Open index.html in the extracted i-need-a-notepad folder.
 No installation, build command, API keys, or manual code-pasting required.
 
-LATEST UPDATE: SHARE LINKS + HIGHLIGHT COLORS + INDEXEDDB STORAGE
+LATEST UPDATE: SUBJECT LINKS, SHARE LINKS, HIGHLIGHT COLORS, INDEXEDDB STORAGE
 (This section replaces older storage, highlight and sharing notes below.)
 
-IMPORTANT: SHARE LINKS CHANGE HOW YOU DEPLOY
-Everything except share links still works as plain static files. Share links need a small
-server function, so the site must be deployed from GitHub (or the Netlify CLI), not by dragging
-a folder onto Netlify. Netlify installs the package listed in package.json during a GitHub
-build. If you keep deploying by drag and drop, the app works but Share link will say that
-sharing isn't available yet.
+DEPLOYING
+Share links need a small server function, so deploy from GitHub (or the Netlify CLI), not by
+dragging a folder onto Netlify. Upload the files INSIDE the unzipped folder so index.html,
+netlify.toml, package.json, share.html and the css, js and netlify folders sit at the top
+level of your repository. Do not upload the outer folder itself.
 
 Set up share links (once)
-1. Put every file from this folder in the GitHub repository your Netlify site uses. Keep the
-   folder structure, including netlify.toml, package.json, share.html and netlify/functions.
-2. In Netlify: Project configuration > Environment variables > Add a variable.
-   Name: SHARE_PASSCODE   Value: a private passcode of at least 8 characters.
-   Leave it available to Functions. Do not put the passcode in any file.
-3. Redeploy (Deploys > Trigger deploy > Clear cache and deploy site).
-4. Open the site, open a note's ... menu, choose Share link, enter the passcode, and choose
-   Create link.
+1. In Netlify open your project, then Manage > Keys and secrets.
+2. Add a variable named SHARE_PASSCODE with a private value of at least 8 characters.
+   Put the value in the Live app (Production) box. Leave scopes at their defaults.
+3. Deploy again (commit any small change on GitHub). Variables only apply to new deploys.
+4. Open a note's ... menu, choose Share link, enter the passcode, and choose Create link.
+   If you still see "Sharing isn't set up yet", re-add the variable with
+   "Contains secret values" unticked, then deploy again.
 
-How share links work
-- Share link publishes a read-only snapshot of ONE note (text, highlights, photos, drawing).
-- The link looks like https://your-site/s/<long random code>. It cannot be guessed.
-- Anyone who has the link can view the note and can forward it. Do not share private notes.
-- Update shared copy sends your latest edits to the same link. Stop sharing makes the link
-  stop working. People who already saved a copy keep it.
-- The window lists all your shared links, including notes you deleted later, so you can
-  stop them.
+Share a note
+- Note ... menu > Share link publishes a read-only snapshot of ONE note (text, highlights,
+  photos, drawing) at https://your-site/s/<long random code>.
+- Update shared copy sends your latest edits to the same link. Stop sharing ends the link.
+
+Share a subject (new)
+- Subject ... menu (in the left sidebar) > Share link opens a list of the subject's notes.
+  Tick the notes to include and untick the ones to keep private. All are ticked by default.
+- Create link publishes each ticked note and one subject page that lists them. Visitors open
+  the subject link, see the list, and click a note to read it, with a link back to the list.
+- Update shared link re-publishes the ticked notes, adds new ones, and removes notes you
+  unticked. Notes you leave out stay private and their links stop working.
+- Stop sharing ends the subject link and the links to notes shared only through it. Notes you
+  shared one by one keep their own links.
+- Each note still has a limit of about 4.5 MB. A note that is too large is skipped and named
+  in the message, and the others are still published.
+- Notes added to a subject later are ticked by default the next time you open the window.
+  They are NOT published until you choose Update shared link.
+- The note's Share link window lists all your links, including subject links and notes of
+  deleted notes or subjects, so you can stop any of them.
+
+How sharing works and its limits
+- Anyone with a link can view it without a passcode. They can also forward it. Share only what
+  you are happy for others to see.
+- Only people with your SHARE_PASSCODE can create links. It is remembered on the device after
+  first use. Changing it in Netlify does not affect existing links.
 - Each link has a private key stored in this browser (localStorage). If you clear site data or
-  use another browser, you can't update or stop those links from there. Keep the browser
-  data, or ask for help removing them in Netlify (Project > Blobs > shared-notes).
-- Only people with your SHARE_PASSCODE can create links. The passcode is remembered on
-  the device after first use. Rotating it in Netlify stops new links from being created
-  with the old one; existing links keep working.
-- Limit: about 4.5 MB per note. Shrink or remove big photos if you see "too large".
+  use another browser you can't update or stop those links from there. Shared data is kept in
+  Netlify Blobs under your Netlify account (Project > Blobs > shared-notes).
 - Share a copy (the older HTML download) is unchanged.
-- Shared notes are stored in Netlify Blobs on your Netlify account and use its allowance.
 
-Storage
-- Folders, notes, photos, drawings, tasks and light/dark mode save in the browser's IndexedDB
-  database, not localStorage, giving far more room than the old ~5 MiB limit.
-- Existing notes migrate automatically the first time this version opens on the SAME website
-  address and browser. The old copy is removed only after migration is checked.
-- Only changed notes, tasks and folders are written. Autosave stays on. If storage is full or
-  blocked, the status says Not saved and the next save retries.
-- With two tabs open, the app warns after the other tab saves. Reload before editing.
-- If IndexedDB is unavailable, the app falls back to limited localStorage and says so.
-
-Highlight colors
-- Highlight has a color arrow: pink, yellow, green, blue, purple, and Remove highlight.
-- Select text, then click Highlight to use the remembered color. Colors are translucent, so
-  text stays readable in light and dark modes. Older solid highlights are unchanged.
-
-New files: js/storage.js, js/boot.js, js/highlight.js, js/share.js, js/share-view.js,
-css/highlight.css, css/share.css, css/share-view.css, share.html, netlify.toml, package.json,
-netlify/functions/share.mjs. boot.js loads the app scripts; index.html lists only storage.js
-and boot.js. Keep every file and folder.
+Storage and highlight colors
+- Notes, photos, drawings, tasks and theme save in IndexedDB, not localStorage, giving far more
+  room than the old ~5 MiB limit. Existing notes migrate automatically on the SAME address.
+- Highlight has a color arrow (pink, yellow, green, blue, purple, Remove highlight).
 
 TESTED / NOT TESTED
 Tested in headless Chromium against a local copy of the share function with an in-memory
-stand-in for Netlify Blobs: saving and reloading notes (IndexedDB), the highlight picker,
-creating, viewing, updating and stopping a share link, wrong passcode, missing passcode,
-bad or oversized requests, the viewer under its strict security policy, and hostile content
-(scripts, event handlers, javascript: links, outside images) being stripped.
-NOT tested: on real Netlify, with real Netlify Blobs, in Safari or Firefox, on a phone,
-with real photos or big notes, or with a screen reader. Back up important notes first.
+stand-in for Netlify Blobs: saving and reloading notes, highlight picker, note links (create,
+view, update, stop), subject links (create with a note left out, view the list and a note, back
+link, update with changed ticks, removal of an unticked note's link, stop), wrong or missing
+passcode, bad or oversized requests, and hostile content in notes, titles and subject names
+(scripts, event handlers, bad links, outside images) being shown as plain text or removed.
+NOT tested: on real Netlify, with real Netlify Blobs, in Safari or Firefox, on a phone, with
+real photos or large subjects, or with a screen reader. Back up important notes first.
 
 
 FILES

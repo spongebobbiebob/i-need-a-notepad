@@ -3,7 +3,7 @@
   publish = "."
   functions = "netlify/functions"
 
-# /s/<id> shows a shared note using share.html.
+# /s/<id> shows a shared note or subject using share.html.
 [[redirects]]
   from = "/s/*"
   to = "/share.html"
